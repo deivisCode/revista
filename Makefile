@@ -49,7 +49,8 @@ metodo := compile
 # :FACER: hai algunha maneira de meter o de --timings=... aqui?
 # :FACER: volver etiquetar o PDF cando arranxen https://github.com/typst/typst/issues/8487
 OPCIONS_TYPST := \
-	--format pdf              \
+	--format=bundle           \
+	--features=bundle         \
 	--root .                  \
 	--pdf-standard 2.0        \
 	--pdf-tagged=false        \
@@ -133,8 +134,7 @@ impresa: .pdf/revista_$(numero).pdf
 		$(INFO_GIT) \
 		--timings=.aux/perf_{n}_revista_$(numero).json \
 		--deps=.aux/deps_revista_$(numero).json \
-		revistas/$(numero)/revista_$(numero).typ \
-		.pdf/revista_$(numero).pdf
+		revistas/$(numero)/revista_$(numero).typ .pdf
 	@echo ""
 
 
@@ -149,39 +149,15 @@ propaganda: \
 	.pdf/propaganda_$(numero)_H_C.pdf \
 	.pdf/propaganda_$(numero)_H_B.pdf
 
+.pdf/propaganda_$(numero)_V_C.pdf \
+.pdf/propaganda_$(numero)_V_B.pdf \
+.pdf/propaganda_$(numero)_H_C.pdf \
+.pdf/propaganda_$(numero)_H_B.pdf: .pdf/revista_$(numero).pdf estilo.typ
 
-# Xera a propaganda VERTICAL A4 de COR
-.pdf/propaganda_$(numero)_V_C.pdf: .pdf/revista_$(numero).pdf trebellos/propaganda_vertical.typ
+	@echo -e "======================================"
+	@echo -e "\033[1;32mPROPAGANDAS $${numero}\033[0m\n"
 	typst compile \
 		$(OPCIONS_TYPST) \
-		--input version=cor \
 		--timings=.aux/perf_propaganda_V_C_$(numero).json \
 		--deps=.aux/deps_propaganda_V_C_$(numero).json \
-		trebellos/propaganda_vertical.typ .pdf/propaganda_$(numero)_V_C.pdf
-
-# Xera a propaganda VERTICAL A4 BRANCA
-.pdf/propaganda_$(numero)_V_B.pdf: .pdf/revista_$(numero).pdf trebellos/propaganda_vertical.typ
-	typst compile \
-		$(OPCIONS_TYPST) \
-		--input version=branca \
-		--timings=.aux/perf_propaganda_V_B_$(numero).json \
-		--deps=.aux/deps_propaganda_V_B_$(numero).json \
-		trebellos/propaganda_vertical.typ .pdf/propaganda_$(numero)_V_B.pdf
-
-# Xera a propaganda HORIZONTAL 19:6 de COR
-.pdf/propaganda_$(numero)_H_C.pdf: .pdf/revista_$(numero).pdf trebellos/propaganda_horizontal.typ
-	typst compile \
-		$(OPCIONS_TYPST) \
-		--input version=cor \
-		--timings=.aux/perf_propaganda_H_C_$(numero).json \
-		--deps=.aux/deps_propaganda_H_C_$(numero).json \
-		trebellos/propaganda_horizontal.typ .pdf/propaganda_$(numero)_H_C.pdf
-
-# Xera a propaganda HORIZONTAL 19:6 BRANCA
-.pdf/propaganda_$(numero)_H_B.pdf: .pdf/revista_$(numero).pdf trebellos/propaganda_horizontal.typ
-	typst compile \
-		$(OPCIONS_TYPST) \
-		--input version=branca \
-		--timings=.aux/perf_propaganda_H_B_$(numero).json \
-		--deps=.aux/deps_propaganda_H_B_$(numero).json \
-		trebellos/propaganda_horizontal.typ .pdf/propaganda_$(numero)_H_B.pdf
+		revistas/$(numero)/propaganda_$(numero).typ .pdf/

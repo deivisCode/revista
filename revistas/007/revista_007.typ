@@ -1,3 +1,3 @@
 #import("/estilo.typ"): *
 
-#crear_revista()
+#document("revista_007.pdf", crear_revista())

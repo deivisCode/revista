@@ -982,3 +982,361 @@
 // :FACER: varphi, varepsilon, etc.
 
 #let dbar = math.class( "normal", $\u{0111}$)
+
+//%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+//  ____  ____   ___  ____   _    ____    _    _   _ ____    _    ____
+// |  _ \|  _ \ / _ \|  _ \ / \  / ___|  / \  | \ | |  _ \  / \  / ___|
+// | |_) | |_) | | | | |_) / _ \| |  _  / _ \ |  \| | | | |/ _ \ \___ \
+// |  __/|  _ <| |_| |  __/ ___ \ |_| |/ ___ \| |\  | |_| / ___ \ ___) |
+// |_|   |_| \_\\___/|_| /_/   \_\____/_/   \_\_| \_|____/_/   \_\____/
+//%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+#let propaganda_vertical(
+    estilo : none,
+) = {
+    if (estilo != "branca") and (estilo != "cor" ) { panic("As opcións para a propaganda son 'branca' ou 'cor'") }
+    import "@preview/tiaoma:0.3.0"
+    set text(
+        font     : "New Computer Modern Sans",
+        tracking : -0.04em,
+        weight   : "medium",
+    )
+    set page(
+        paper  : "a4",
+        margin : (left: 1cm, right: 1cm, top: 1cm, bottom: 1cm),
+    )
+    set par(
+        justify           : true,
+        first-line-indent : 0mm,
+        leading           : 0.4em,
+    )
+
+    let QR = tiaoma.barcode(
+        datos.whatsapp,
+        "QRCode",
+        options : (
+            option-1 : 4,
+            option-2 : 8,
+            scale    : 3.0,
+        ),
+    )
+    set align(center)
+
+    // Cor do fondo da propaganda
+    set page(
+        fill: if estilo == "cor" { rgb(datos.cor_resalte) } else { white }
+    )
+
+    // Cor do texto, depende do estilo da propaganda
+    set text(
+        fill: if estilo == "cor" { rgb(datos.cor_texto) } else { rgb(datos.cor_resalte) }
+    )
+
+    grid(
+        rows: 2,
+        row-gutter: 1em,
+        text(
+            size   : 25pt,
+            weight : "bold",
+            fill   : rgb(datos.cor_resalte).darken(70%)
+        )[Revista estudantil],
+        text(size: 75pt, weight: "bold")[Momentum],
+    )
+
+    v(0.5em)
+    set text(fill: if estilo == "cor" { rgb(datos.cor_texto) } else { rgb(datos.cor_resalte).darken(80%) })
+
+    block(
+        inset  : 1em,
+        width  : 100%,
+        fill   : rgb(datos.cor_resalte).lighten(25%),
+        radius : 1em,
+        stroke : rgb(datos.cor_resalte).darken(50%) + 3pt,
+        text(
+            size : 20pt,
+            font : "New Computer Modern Sans",
+        )[
+            Divulgación, historia, filosofía, pasatempos,\
+            programación, vida na facultade e moito máis.\
+            Calquera pode participar, anímate!
+        ],
+    )
+
+    v(0.5em)
+
+    // O tamaño da primeira páxina da revista
+    let alto  = 10cm
+    let ancho = alto*(1/calc.sqrt(2)) // proporción A4
+    block(
+        width  : 100%,
+        height : 16cm,
+        // stroke : 1pt,
+        {
+            // Imaxe na dereita
+            place(
+                center + horizon,
+                dx: 4cm,
+                rotate(
+                    20deg,
+                    rect(
+                        stroke : 3pt,
+                        fill   : white,
+                        image(width: ancho, page: 3, "/.pdf/revista_" + numero + ".pdf"),
+                    )
+                )
+            )
+            // Imaxe no centro
+            place(
+                center + horizon,
+                dy: -0.5cm,
+                rect(
+                    stroke : 3pt,
+                    fill   : white,
+                    image(width: ancho, page: 2, "/.pdf/revista_" + numero + ".pdf"),
+                )
+            )
+            // Imaxe na esquerda
+            place(
+                center + horizon,
+                dx: -4cm,
+                rotate(
+                    -20deg,
+                    rect(
+                        stroke : 3pt,
+                        fill   : white,
+                        image(width: ancho, page: 1, "/.pdf/revista_" + numero + ".pdf"),
+                    )
+                )
+            )
+        }
+    )
+
+    v(0.5em)
+    set text(weight: "bold")
+
+    block(
+        width  : 100%,
+        height : 4cm,
+        inset  : 1em,
+        fill   : rgb(datos.cor_resalte).lighten(25%),
+        stroke : rgb(datos.cor_resalte).darken(50%) + 3pt,
+        radius : 1em,
+        grid(
+            columns : (60%, 40%),
+            rows    : 1,
+            align   : (center + horizon, center + horizon),
+            grid(
+                columns       : (auto, auto, auto),
+                rows          : (1fr, 1fr, 1fr, 1fr),
+                column-gutter : 1.1em,
+                row-gutter    : 1em,
+                align         : (right + horizon, center + horizon, left + horizon),
+
+                grid.cell(x:0, y:0, text(size: 12pt, [Explora o proxecto])),
+                grid.cell(x:0, y:1, rowspan: 2, text(size: 12pt, [Síguenos en redes])),
+                grid.cell(x:0, y:3, text(size: 12pt, [Manda teu artigo])),
+
+                grid.cell(x:1, y:0, text(font: "Symbols Nerd Font Mono", size: 19pt, box[])),
+                grid.cell(x:1, y:1, text(font: "Symbols Nerd Font Mono", size: 19pt, box[])),
+                grid.cell(x:1, y:2, text(font: "Symbols Nerd Font Mono", size: 19pt, box[󰕄])),
+                grid.cell(x:1, y:3, text(font: "Symbols Nerd Font Mono", size: 19pt, box[󰊫])),
+
+                grid.cell(x:2, y:0, link("https://github.com/" + datos.repositorio)[ #text(size: 12pt, font: "New Computer Modern Mono", [#datos.repositorio]) ],),
+                grid.cell(x:2, y:1, link("https://www.instagram.com/" + datos.instagram)[#text(size: 12pt, [\@#datos.instagram])]),
+                grid.cell(x:2, y:2, link("https://www.twitter.com/" + datos.twitter)[#text(size: 12pt, [\@#datos.twitter])]),
+                grid.cell(x:2, y:3, link("mailto:" + datos.correo)[#text(size: 12pt, [#datos.correo])]),
+            ),
+            grid(
+                columns : 2,
+                rows    : 1,
+                grid.cell(x:0, y:0, block(stroke: 1pt, width: 80%, inset: 7pt, fill: white, QR)),
+                grid.cell(
+                    x:1, y:0,
+                    rotate(
+                        -40deg,
+                        {
+                            text(size:1.5em, [WhatsApp ])
+                            text(font: "Symbols Nerd Font Mono", fallback: false, size:1.6em)[]
+                        }
+                    )
+                )
+            )
+        )
+    )
+
+}
+
+
+#let propaganda_horizontal(
+    estilo : none
+) = {
+
+    // :FACER: cambiar por un assert
+    if (estilo != "branca") and (estilo != "cor" ) { panic("As opcións para a propaganda son 'branca' ou 'cor'") }
+    import "@preview/tiaoma:0.3.0"
+
+    // :FACER: usar estilo.typ: _norm.familia etc.
+    set text(
+        font     : "New Computer Modern Sans",
+        tracking : -0.04em,
+        weight   : "medium",
+    )
+    set page(
+        paper  : "presentation-16-9",
+        margin : (left: 1cm, right: 1cm, top: 1cm, bottom: 1cm),
+    )
+    set par(
+        justify           : true,
+        first-line-indent : 0mm,
+        leading           : 0.4em,
+    )
+
+    let QR = tiaoma.barcode(
+        "https://chat.whatsapp.com/E900g1Bq7QT5ZKeuiIpxTk",
+        "QRCode",
+        options : (
+            option-1 : 4,
+            option-2 : 8,
+            scale    : 3.0,
+        ),
+    )
+
+    // Cor do fondo da propaganda
+    set page(
+        fill: if estilo == "cor" { rgb(datos.cor_resalte) } else { white }
+    )
+
+    // Cor do texto, depende do estilo da propaganda
+    set text(
+        fill: if estilo == "cor" { rgb(datos.cor_texto) } else { rgb(datos.cor_resalte) }
+    )
+
+    grid(
+        columns:(73%, 27%),
+        rows: 1,
+        column-gutter: 0.5cm,
+
+        grid(
+            columns:1, rows:2,
+
+            grid.cell(
+                x:0,y:0,
+                grid(
+                    columns: (auto, 1fr),
+                    align: (bottom + left, bottom + left),
+                    text(
+                        size   : 25pt,
+                        weight : "bold",
+                        fill   : rgb(datos.cor_resalte).darken(70%)
+                    )[Revista\ estudantil],
+                    text(size: 75pt, weight: "bold")[Momentum],
+                )
+            ),
+
+            grid.cell(
+                x:0, y:1,
+                    block(
+                    width  : 100%,
+                    height : 1fr,
+                    {
+                        let alto  = 10cm
+                        let ancho = alto*(1/calc.sqrt(2)) // proporción A4
+                        // Imaxe na dereita
+                        place(
+                            right + horizon,
+                            // dx: 4cm,
+                            rect(
+                                stroke : 2pt,
+                                fill   : white,
+                                image(width: ancho, page: 3, "/.pdf/revista_" + numero + ".pdf"),
+                            )
+                        )
+                        // Imaxe no centro
+                        place(
+                            center + horizon,
+                            dx: -0.5cm,
+                            rotate(
+                                8deg,
+                                rect(
+                                    stroke : 2pt,
+                                    fill   : white,
+                                    image(width: ancho, page: 2, "/.pdf/revista_" + numero + ".pdf"),
+                                )
+                            )
+                        )
+                        // Imaxe na esquerda
+                        place(
+                            left + horizon,
+                            rect(
+                                stroke : 2pt,
+                                fill   : white,
+                                image(width: ancho, page: 1, "/.pdf/revista_" + numero + ".pdf"),
+                            )
+                        )
+                    }
+                )
+            ),
+        ),
+
+        grid.cell(
+            x:1,y:0,
+            {
+                set align(center + horizon)
+                set text(size: 1.4em)
+                set text(fill: if estilo == "cor" { rgb(datos.cor_texto) } else { rgb(datos.cor_resalte).darken(80%) })
+                block(
+                    width  : 90%,
+                    height : 90%,
+                    inset  : 0.7em,
+                    fill   : rgb(datos.cor_resalte).lighten(25%),
+                    stroke : rgb(datos.cor_resalte).darken(50%) + 3pt,
+                    radius : 1em,
+                    grid(
+                        rows: (1fr,1fr),
+                        columns:1,
+                        grid(
+                            columns : 1,
+                            rows    : 2,
+                            row-gutter: 1em,
+                            grid.cell(
+                                x:0, y:0,
+                                {
+                                    text(size:1.2em, [*WhatsApp* ])
+                                    text(font: "Symbols Nerd Font Mono", fallback: false, size:1.2em)[]
+                                }
+                            ),
+                            grid.cell(x:0, y:1, block(stroke: 1pt, width: 90%, inset: 7pt, fill: white, QR)),
+                        ),
+                        grid(
+                            rows: (1fr,1fr,1fr),
+                            columns : (100%,),
+                            grid(
+                                columns:1, rows:2, row-gutter: 7pt,
+                                text(size: 20pt, font: "Symbols Nerd Font Mono")[#h(3pt) ],
+                                link("mailto:" + datos.correo, [#datos.correo])
+                            ),
+                            grid(
+                                columns:1, rows:2, row-gutter: 7pt,
+                                text(size: 20pt,  font: "Symbols Nerd Font Mono")[#h(3pt) ],
+                                link("https://www.instagram.com/" + datos.instagram, [@#datos.instagram])
+                            ),
+                            grid(
+                                columns:1, rows:2, row-gutter: 7pt,
+                                text(size: 20pt,  font: "Symbols Nerd Font Mono")[#h(3pt) 󰕄],
+                                link("https://www.twitter.com/" + datos.twitter, [@#datos.twitter])
+                            ),
+                            grid(
+                                columns:1, rows:2, row-gutter: 7pt,
+                                text(size: 20pt, font: "Symbols Nerd Font Mono")[#h(3pt) ],
+                                link("https://github.com/" + datos.repositorio, [#datos.repositorio]),
+                            )
+                        )
+
+                    )
+
+                )
+            }
+        )
+
+    )
+
+}
