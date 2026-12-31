@@ -1,37 +1,105 @@
-estilo     : estilo.typ
-revista    : revistas/N/revista_N.typ
-artigo     : revistas/N/artigo_*.typ
-propaganda : trebellos/propaganda_*.typ
-datos      : revistas/N/datos_N.typ
-impresa    : trebellos/crear_version_impresa.py
-pdf_rev    : PDF Revista
-pdf_art    : PDFs Artigos Individuais
-pdf_pro    : PDFs Propagandas
-pdf_imp    : PDF versión impresa
 
-estilo     -> revista: |typst #import("/estilo.typ")|
-estilo     -> artigo: |typst #import("/estilo.typ")|
-estilo     -> propaganda: |typst #import("/estilo.typ"): datos|
-datos      -> estilo: |typst #import("/revistas/N/datos_N.typ")|
-artigo     -> revista: |typst #include("revistas/N/artigo_*.typ")|
-revista    -> pdf_rev: |bash make numero=N|
-artigo     -> pdf_art: |bash make numero=N artigos|
-propaganda -> pdf_pro: |bash make numero=N propaganda|
-impresa    -> pdf_imp: |bash make numero=N impresa|
-pdf_rev    -> propaganda: |typst
-    #image("/.pdf/revista_N.pdf", page: 1)
-    #image("/.pdf/revista_N.pdf", page: 2)
-    #image("/.pdf/revista_N.pdf", page: 3)
-|
-pdf_rev    -> impresa: |python
-    import pymupdf
-    pymupdf.open(".pdf/revista_N.pdf")
-    ...
-|
+actual: {
 
-*.style: {fill: "#fafafa"; stroke: "#ababab"; font-color: "#404040"; border-radius: 15}
-(* -> *)[*].style: {stroke: "#ababab"; stroke-width: 2}
-pdf_rev.style : {fill: "#D9F8EE"; stroke: "#288976"; font-color: "#07574C"}
-pdf_art.style : {fill: "#D9F8EE"; stroke: "#288976"; font-color: "#07574C"}
-pdf_pro.style : {fill: "#D9F8EE"; stroke: "#288976"; font-color: "#07574C"}
-pdf_imp.style : {fill: "#D9F8EE"; stroke: "#288976"; font-color: "#07574C"}
+    *.style: {fill: "#fafafa"; stroke: "#ababab"; font-color: "#404040"; border-radius: 15}
+    (* -> *)[*].style: {stroke: "#ababab"; stroke-width: 2}
+    pdf_rev.style : {fill: "#D9F8EE"; stroke: "#288976"; font-color: "#07574C"}
+    pdf_art.style : {fill: "#D9F8EE"; stroke: "#288976"; font-color: "#07574C"}
+    pdf_pro.style : {fill: "#D9F8EE"; stroke: "#288976"; font-color: "#07574C"}
+    pdf_imp.style : {fill: "#D9F8EE"; stroke: "#288976"; font-color: "#07574C"}
+    pdf_ind.style : {fill: "#D9F8EE"; stroke: "#288976"; font-color: "#07574C"}
+
+    estilo     : estilo.typ
+    revista    : revistas/N/revista_N.typ
+    artigo     : revistas/N/artigo_*.typ
+    propaganda : trebellos/propaganda_*.typ
+    datos      : revistas/N/datos_N.typ
+    impresa    : trebellos/crear_version_impresa.py
+    pdf_rev    : PDF Revista
+    pdf_art    : PDFs Artigos Individuais
+    pdf_pro    : PDFs Propagandas
+    pdf_imp    : PDF versión impresa
+    pdf_ind    : PDF artigo independente
+
+    estilo     -> revista: |typst #import("/estilo.typ")|
+    estilo     -> artigo: |typst #import("/estilo.typ")|
+    estilo     -> propaganda: |typst #import("/estilo.typ"): datos|
+    datos      -> estilo: |typst #import("/revistas/N/datos_N.typ")|
+    artigo     -> revista: |typst #include("revistas/N/artigo_*.typ")|
+    revista    -> pdf_rev: |bash make numero=N|
+    artigo     -> pdf_art: |bash make numero=N artigos|
+    artigo     -> pdf_ind: |bash typst c --input=...|
+    propaganda -> pdf_pro: |bash make numero=N propaganda|
+    impresa    -> pdf_imp: |bash make numero=N impresa|
+    pdf_rev    -> impresa: |python
+        import pymupdf
+        pymupdf.open(".pdf/revista_N.pdf")
+        ...
+    |
+    pdf_rev    -> propaganda: |typst
+        #image("/.pdf/revista_N.pdf", page: 1)
+        #image("/.pdf/revista_N.pdf", page: 2)
+        #image("/.pdf/revista_N.pdf", page: 3)
+    |
+}
+
+factible: {
+
+    *.style: {fill: "#fafafa"; stroke: "#ababab"; font-color: "#404040"; border-radius: 15}
+    (* -> *)[*].style: {stroke: "#ababab"; stroke-width: 2}
+    pdf_rev.style : {fill: "#D9F8EE"; stroke: "#288976"; font-color: "#07574C"}
+    pdf_art.style : {fill: "#D9F8EE"; stroke: "#288976"; font-color: "#07574C"}
+    pdf_pro.style : {fill: "#D9F8EE"; stroke: "#288976"; font-color: "#07574C"}
+    pdf_imp.style : {fill: "#D9F8EE"; stroke: "#288976"; font-color: "#07574C"}
+    pdf_ind.style : {fill: "#D9F8EE"; stroke: "#288976"; font-color: "#07574C"}
+
+    estilo     : estilo.typ
+    revista    : revistas/N/revista_N.typ
+    artigo     : revistas/N/artigo_*.typ
+    datos      : revistas/N/datos_N.typ
+    pdf_rev    : PDF Revista
+    pdf_art    : PDFs Artigos Individuais
+    pdf_pro    : PDFs Propagandas
+    pdf_imp    : PDF versión impresa
+    pdf_ind    : PDF artigo independente
+
+    datos  -> estilo
+    estilo -> revista
+    artigo -> pdf_ind
+    artigo -> revista
+    revista -> pdf_rev
+    revista -> pdf_art
+    revista -> pdf_pro
+    revista -> pdf_imp
+}
+
+perfecto: {
+
+    *.style: {fill: "#fafafa"; stroke: "#ababab"; font-color: "#404040"; border-radius: 15}
+    (* -> *)[*].style: {stroke: "#ababab"; stroke-width: 2}
+    pdf_rev.style : {fill: "#D9F8EE"; stroke: "#288976"; font-color: "#07574C"}
+    pdf_art.style : {fill: "#D9F8EE"; stroke: "#288976"; font-color: "#07574C"}
+    pdf_pro.style : {fill: "#D9F8EE"; stroke: "#288976"; font-color: "#07574C"}
+    pdf_imp.style : {fill: "#D9F8EE"; stroke: "#288976"; font-color: "#07574C"}
+    pdf_ind.style : {fill: "#D9F8EE"; stroke: "#288976"; font-color: "#07574C"}
+
+    estilo     : estilo.typ
+    revista    : revistas/N/revista_N.typ
+    artigo     : revistas/N/artigo_*.typ
+    datos      : revistas/N/datos_N.typ
+    pdf_rev    : PDF Revista
+    pdf_art    : PDFs Artigos Individuais
+    pdf_pro    : PDFs Propagandas
+    pdf_imp    : PDF versión impresa
+    pdf_ind    : PDF artigo independente
+
+    datos  -> estilo
+    estilo -> artigo
+    estilo -> revista
+    revista -> pdf_rev
+    revista -> pdf_art
+    revista -> pdf_pro
+    revista -> pdf_imp
+    artigo -> pdf_ind
+    artigo -> revista
+}
