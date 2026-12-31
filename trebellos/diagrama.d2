@@ -18,9 +18,14 @@ revista    -> pdf_rev: |bash make numero=N|
 artigo     -> pdf_art: |bash make numero=N artigos|
 propaganda -> pdf_pro: |bash make numero=N propaganda|
 impresa    -> pdf_imp: |bash make numero=N impresa|
+pdf_rev    -> propaganda: |typst
+    #image("/.pdf/revista_N.pdf", page: 1)
+    #image("/.pdf/revista_N.pdf", page: 2)
+    #image("/.pdf/revista_N.pdf", page: 3)
+|
 pdf_rev    -> impresa: |python
     import pymupdf
-    pymupdf.open(...)
+    pymupdf.open(".pdf/revista_N.pdf")
     ...
 |
 
